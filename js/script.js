@@ -1,414 +1,381 @@
-let currentProjects = []; // Añade esto al inicio de tu JS
-// Preloader
-window.addEventListener('load', () => {
-    document.body.classList.add('loaded');
-    const preloader = document.querySelector('.preloader');
-    
-    // Agrega la clase hidden después de 1 segundo
-    setTimeout(() => {
-        preloader.classList.add('hidden');
-        
-        // Elimina el preloader del DOM después de la animación
-        preloader.addEventListener('transitionend', () => {
-            preloader.remove();
-        });
-    }, 1500);
-});
+/* =========================================================
+   Nahiara Tolosa — interacciones
+   Sin dependencias. Mejora progresiva: el contenido existe sin JS.
+   ========================================================= */
+(function () {
+  "use strict";
 
-// JavaScript para clonar automáticamente
-document.addEventListener('DOMContentLoaded', () => {
-    const track = document.querySelector('.slider-track');
-    const logos = document.querySelectorAll('.logo-item');
-    
-    // Clonar logos
-    logos.forEach(logo => {
-        const clone = logo.cloneNode(true);
-        track.appendChild(clone);
+  var $ = function (sel, ctx) { return (ctx || document).querySelector(sel); };
+  var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
+
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Header al hacer scroll ---------- */
+  var header = $(".site-header");
+  var ticking = false;
+
+  function updateHeader() {
+    if (!header) return;
+    header.classList.toggle("is-scrolled", window.scrollY > 24);
+    ticking = false;
+  }
+
+  if (header) {
+    updateHeader();
+    window.addEventListener("scroll", function () {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateHeader);
+      }
+    }, { passive: true });
+  }
+
+  /* ---------- Menú móvil ---------- */
+  var menu = $("#mobile-menu");
+  var menuBtn = $(".menu-toggle");
+  var menuLabel = $(".menu-toggle-label");
+  var menuOpen = false;
+  var closeTimer = null;
+
+  function openMenu() {
+    if (!menu || !menuBtn) return;
+    window.clearTimeout(closeTimer);
+    menu.hidden = false;
+    menuOpen = true;
+    menuBtn.setAttribute("aria-expanded", "true");
+    if (menuLabel) menuLabel.textContent = "Cerrar";
+    document.body.classList.add("menu-open");
+    setPageInert(true);
+    window.requestAnimationFrame(function () {
+      menu.classList.add("is-open");
     });
-    
-    // Reiniciar animación al finalizar
-    track.addEventListener('animationiteration', () => {
-        track.style.animation = 'none';
-        void track.offsetWidth;
-        track.style.animation = 'slide 200s linear infinite';
+    var first = menu.querySelector("a");
+    if (first) first.focus({ preventScroll: true });
+  }
+
+  function closeMenu(returnFocus) {
+    if (!menu || !menuBtn) return;
+    menuOpen = false;
+    menu.classList.remove("is-open");
+    menuBtn.setAttribute("aria-expanded", "false");
+    if (menuLabel) menuLabel.textContent = "Menú";
+    document.body.classList.remove("menu-open");
+    setPageInert(false);
+    closeTimer = window.setTimeout(function () {
+      if (!menuOpen) menu.hidden = true;
+    }, 280);
+    if (returnFocus) menuBtn.focus({ preventScroll: true });
+  }
+
+  function setPageInert(state) {
+    ["main", ".site-footer"].forEach(function (sel) {
+      var el = document.querySelector(sel);
+      if (el) el.inert = state;
     });
-});
+  }
 
-// Añade este JS para manejar toques precisos
-document.querySelectorAll('.logo-item').forEach(logo => {
-    let isTouching = false;
-    
-    logo.addEventListener('touchstart', () => {
-        isTouching = true;
-        logo.classList.add('active');
-    });
-    
-    logo.addEventListener('touchend', () => {
-        isTouching = false;
-        setTimeout(() => logo.classList.remove('active'), 200);
-    });
-});
-
-
-document.addEventListener('DOMContentLoaded', () => {
-    // Datos de proyectos
-    const proyectos = [
-        {
-            titulo: "Retrato a lapiz I",
-            imagenes: [
-                "images/proyectos/d1.webp"
-            ],
-            descripcion: "",
-            tags: ["Retratos"]
-        },
-        {
-            titulo: "Retrato a lapiz II",
-            imagenes: [
-                "images/proyectos/d5.webp"
-            ],
-            descripcion: "",
-            tags: ["Retratos"]
-        },
-        {
-            titulo: "Retrato a lapiz III",
-            imagenes: [
-                "images/proyectos/d9.webp"
-            ],
-            descripcion: "",
-            tags: ["Retratos"]
-        },
-        {
-            titulo: "Retrato a lapiz VI",
-            imagenes: [
-                "images/proyectos/d2.webp"
-            ],
-            descripcion: "",
-            tags: ["Retratos"]
-        },
-        {
-            titulo: "Retrato a lapiz V",
-            imagenes: [
-                "images/proyectos/d6.webp"
-            ],
-            descripcion: "",
-            tags: ["Retratos"]
-        },
-        {
-            titulo: "Retrato a lapiz VI",
-            imagenes: [
-                "images/proyectos/d4.webp"
-            ],
-            descripcion: "",
-            tags: ["Retratos"]
-        },
-        {
-            titulo: "La antigüedad del miedo",
-            imagenes: [
-                "images/proyectos/pi2.webp"
-            ],
-            descripcion: "Medidas:198 x 148 cm - Técnica: Acrílico / Lienzo - Año: 2024",
-            tags: ["Pintura"]
-        },
-        {
-            titulo: "En intimidad",
-            imagenes: [
-                "images/proyectos/pi3.webp"
-            ],
-            descripcion: "Medidas: 36 x 44 cm - Técnica: Acrílico / Lienzo - Año: 2017",
-            tags: ["Pintura"]
-        },
-        {
-            titulo: "La Cena",
-            imagenes: [
-                "images/proyectos/pi4.webp"
-            ],
-            descripcion: "Medidas: 110 x 138 cm - Técnica: Óleo / Tela - Año: 2017",
-            tags: ["Pintura"]
-        },
-        {
-            titulo: "La Fogata",
-            imagenes: [
-                "images/proyectos/pi5.webp"
-            ],
-            descripcion: "Técnica: Acrílico / Tela - Medidas: 90 x 105 cm - Año: 2025",
-            tags: ["Pintura"]
-        },
-        {
-            titulo: "Miradas extrañas",
-            imagenes: [
-                "images/proyectos/pi6.webp"
-            ],
-            descripcion: "Técnica: Acrílico / Tela - Medidas: 55,5 x 67,5 cm - Año: 2022",
-            tags: ["Pintura"]
-        },
-        {
-            titulo: "Habitación",
-            imagenes: [
-                "images/proyectos/pi7.webp"
-            ],
-            descripcion: "Técnica: Acrílico/lienzo - Medidas: 100cm x 100cm - Año: 2023",
-            tags: ["Pintura"]
-        },
-        {
-            titulo: "Mujer en el Pasillo",
-            imagenes: [
-                "images/proyectos/pi9.webp"
-            ],
-            descripcion: "Técnica: Óleo / Tela - Año: 2017",
-            tags: ["Pintura"]
-        },
-        {
-            titulo: "Estudio de Niña",
-            imagenes: [
-                "images/proyectos/pi10.webp"
-            ],
-            descripcion: "Técnica: Acrílico / Tela - Medidas: 16 x 17 cm - Año: 2024",
-            tags: ["Pintura"]
-        },
-        {
-            titulo: "Estudio de Anciano",
-            imagenes: [
-                "images/proyectos/pi11.webp"
-            ],
-            descripcion: "Técnica: Acrílico / Tela - Medidas: 11 x 14 cm - Año: 2024",
-            tags: ["Pintura"]
-        },
-        {
-            titulo: "Estudio de mujer",
-            imagenes: [
-                "images/proyectos/pi12.webp"
-            ],
-            descripcion: "Técnica: Acrílico / Tela - Medidas: 10 x 13 cm - Año: 2024",
-            tags: ["Pintura"]
-        },
-        {
-            titulo: "Dama de Compañia",
-            imagenes: [
-                "images/proyectos/pi13.webp"
-            ],
-            descripcion: "Técnica: Acrílico / tela - Medidas: 150 x 100cm - Año: 2023",
-            tags: ["Pintura"]
-        },
-        {
-            titulo: " Habitación 1 y 2",
-            imagenes: [
-                "images/proyectos/pi14.1.webp",
-                "images/proyectos/pi14.2.webp"
-            ],
-            descripcion: "Técnica: Acrílico / Tela - Medidas: 40 x 40 cm - Año: 2023",
-            tags: ["Pintura"]
-        },
-    ];
-
-     generarFiltros(); // Añade esta línea después de inicializar todo
-    filtrarProyectos({ target: document.querySelector('[data-tag="todos"]') }); // Mostrar todos al inicio
-
-    // Función para generar los botones de filtro
-function generarFiltros() {
-    const contenedorFiltros = document.querySelector('.filtros-proyectos');
-    const tagsUnicos = ['todos']; // Empezamos con el botón "Mostrar Todos"
-    
-    // Obtener tags únicos de todos los proyectos
-    proyectos.forEach(proyecto => {
-        proyecto.tags.forEach(tag => {
-            if (!tagsUnicos.includes(tag.toLowerCase())) {
-                tagsUnicos.push(tag.toLowerCase());
-            }
-        });
+  if (menu && menuBtn) {
+    menuBtn.addEventListener("click", function () {
+      menuOpen ? closeMenu(true) : openMenu();
     });
 
-    // Generar botones
-    tagsUnicos.forEach(tag => {
-        const boton = document.createElement('button');
-        boton.className = `filtro-btn ${tag === 'todos' ? 'active' : ''}`;
-        boton.dataset.tag = tag;
-        boton.textContent = tag === 'todos'
-            ? 'Mostrar Todos'
-            : tag.charAt(0).toUpperCase() + tag.slice(1);
-        contenedorFiltros.appendChild(boton);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && menuOpen) {
+        event.preventDefault();
+        closeMenu(true);
+      }
     });
 
-    // Event listeners para los botones
-    document.querySelectorAll('.filtro-btn').forEach(boton => {
-        boton.addEventListener('click', filtrarProyectos);
-    });
-}
-
-// Función para filtrar proyectos
-function filtrarProyectos(e) {
-    const tag = e.target.dataset.tag;
-    const grid = document.querySelector('.proyectos-grid');
-    const cards = document.querySelectorAll('.proyecto-card');
-
-    // Animación de salida
-    cards.forEach(card => {
-        card.classList.add('fade-out');
-    });
-    
-    // Actualizar botones activos con transición
-    document.querySelectorAll('.filtro-btn').forEach(boton => {
-        boton.classList.remove('active');
-    });
-    e.target.classList.add('active');
-
-    // Esperar a que termine la animación de salida
-    setTimeout(() => {
-        // Filtrar proyectos
-        const proyectosFiltrados = tag === 'todos' 
-            ? proyectos 
-            : proyectos.filter(proyecto => 
-                proyecto.tags.some(proyectoTag => 
-                    proyectoTag.toLowerCase() === tag
-                )
-            );
-
-        // Limpiar grid
-        grid.innerHTML = '';
-
-        // Generar nuevos proyectos con animación de entrada
-        proyectosFiltrados.forEach((proyecto, index) => {
-            const card = document.createElement('div');
-            card.className = 'proyecto-card';
-            card.innerHTML = `
-                <img src="${proyecto.imagenes[0]}" alt="${proyecto.titulo}">
-                <div class="card-content">
-                    <h3>${proyecto.titulo}</h3>
-                    <p>${proyecto.descripcion}</p>
-                    <div class="tags">${proyecto.tags.map(tag => `<span>${tag}</span>`).join('')}</div>
-                </div>
-            `;
-            
-            card.addEventListener('click', () => openLightbox(index, proyectosFiltrados));
-            
-            // Agregar animación de entrada
-            card.style.animation = `cardEntrance 0.5s ease ${index * 0.05}s forwards`;
-            card.style.opacity = '0';
-            
-            grid.appendChild(card);
-        });
-    }, 100); // Tiempo igual a la duración de la animación de salida
-}
-
-    // Generar proyectos
-    const gridProyectos = document.querySelector('.proyectos-grid');
-
-    proyectos.forEach((proyecto, index) => {
-        const card = document.createElement('div');
-        card.className = 'proyecto-card';
-        card.innerHTML = `
-            <img src="${proyecto.imagenes[0]}" alt="${proyecto.titulo}">
-            <div class="card-content">
-                <h3>${proyecto.titulo}</h3>
-                <p>${proyecto.descripcion}</p>
-                <div class="tags">${proyecto.tags.map(tag => `<span>${tag}</span>`).join('')}</div>
-            </div>
-        `;
-
-        card.addEventListener('click', () => openLightbox(index));
-        gridProyectos.appendChild(card);
+    $$("a", menu).forEach(function (link) {
+      link.addEventListener("click", function () {
+        menuOpen = false;
+        menu.classList.remove("is-open");
+        menuBtn.setAttribute("aria-expanded", "false");
+        if (menuLabel) menuLabel.textContent = "Menú";
+        document.body.classList.remove("menu-open");
+        setPageInert(false);
+        window.setTimeout(function () { menu.hidden = true; }, 280);
+      });
     });
 
-    // Lightbox Logic
-    const lightbox = document.getElementById('lightbox');
-    const slider = document.querySelector('.lightbox-slider');
-    const indicators = document.querySelector('.lightbox-indicators');
-    let currentProjectIndex = 0;
-    let currentImageIndex = 0;
-    let isDragging = false;
-    let startPosX = 0;
-
-    // Modifica la función openLightbox para recibir la lista filtrada
-    function openLightbox(index, proyectosFiltrados = proyectos) {
-    currentProjectIndex = index;
-    currentProjects = proyectosFiltrados; // Nueva variable global
-    currentImageIndex = 0; // <- Añade esta línea
-    loadImages();
-    lightbox.classList.add('active');
-    }
-
-    function loadImages() {
-        const proyecto = currentProjects[currentProjectIndex]; // ← Usar currentProjects
-        slider.innerHTML = proyecto.imagenes.map(img => `
-            <img src="${img}" alt="${proyecto.titulo}">
-        `).join('');
-
-        // Añade estas líneas:
-        currentImageIndex = 0; // Doble seguro
-        slider.style.transform = 'translateX(0)'
-        updateIndicators();
-        updateSliderPosition();
-    }
-
-    function updateSliderPosition() {
-        slider.style.transform = `translateX(-${currentImageIndex * 100}%)`;
-    }
-
-    function updateIndicators() {
-        indicators.innerHTML = currentProjects[currentProjectIndex].imagenes // ← currentProjects
-            .map((_, i) => `<span class="${i === currentImageIndex ? 'active' : ''}"></span>`)
-            .join('');
-    }
-
-    // Actualiza la navegación del lightbox para usar currentProjects
-    function navigate(direction) {
-        const total = currentProjects[currentProjectIndex].imagenes.length; // ← currentProjects
-        currentImageIndex = (currentImageIndex + direction + total) % total;
-        updateSliderPosition();
-        updateIndicators();
-    }
-
-    // Event Listeners
-    document.querySelector('.lightbox-close').addEventListener('click', () => {
-        lightbox.classList.remove('active');
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 900 && menuOpen) closeMenu(false);
     });
+  }
 
-    document.querySelector('.lightbox-prev').addEventListener('click', () => navigate(-1));
-    document.querySelector('.lightbox-next').addEventListener('click', () => navigate(1));
+  /* ---------- Aparición de la obra ---------- */
+  var works = $$(".work");
 
-    // Drag & Touch Events
-    slider.addEventListener('mousedown', dragStart);
-    slider.addEventListener('touchstart', dragStart);
-    slider.addEventListener('mouseup', dragEnd);
-    slider.addEventListener('touchend', dragEnd);
-    slider.addEventListener('mousemove', drag);
-    slider.addEventListener('touchmove', drag);
-
-    function dragStart(e) {
-        isDragging = true;
-        startPosX = e.clientX || e.touches[0].clientX;
-        slider.style.transition = 'none';
-    }
-
-    function drag(e) {
-        if (!isDragging) return;
-        const currentX = e.clientX || e.touches[0].clientX;
-        const deltaX = currentX - startPosX;
-        slider.style.transform = `translateX(calc(-${currentImageIndex * 100}% + ${deltaX}px))`;
-    }
-
-    function dragEnd(e) {
-        if (!isDragging) return;
-        isDragging = false;
-
-        const deltaX = (e.clientX || e.changedTouches[0].clientX) - startPosX;
-        const threshold = slider.offsetWidth * 0.1;
-
-        if (Math.abs(deltaX) > threshold) {
-            navigate(deltaX > 0 ? -1 : 1);
-        } else {
-            updateSliderPosition();
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    var revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          revealObserver.unobserve(entry.target);
         }
-        slider.style.transition = 'transform 0.5s ease';
-    }
+      });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });
 
-    // Keyboard Navigation
-    document.addEventListener('keydown', (e) => {
-        if (lightbox.classList.contains('active')) {
-            if (e.key === 'ArrowLeft') navigate(-1);
-            if (e.key === 'ArrowRight') navigate(1);
-            if (e.key === 'Escape') lightbox.classList.remove('active');
-        }
+    works.forEach(function (work) { revealObserver.observe(work); });
+  } else {
+    works.forEach(function (work) { work.classList.add("in"); });
+  }
+
+  /* ---------- Filtros ---------- */
+  var filterButtons = $$(".filter");
+  var grid = $("#grid");
+  var activeFilter = "todo";
+
+  function applyFilter(id) {
+    activeFilter = id;
+    works.forEach(function (work) {
+      var tags = (work.getAttribute("data-tags") || "").split(/\s+/);
+      var show = id === "todo" || tags.indexOf(id) !== -1;
+      work.hidden = !show;
+      if (show) work.classList.add("in");
     });
 
-    
-});
+    filterButtons.forEach(function (btn) {
+      var on = btn.getAttribute("data-filter") === id;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+
+    // las cabeceras de grupo solo tienen sentido en la vista completa
+    $$(".group-head").forEach(function (head) {
+      head.hidden = id !== "todo";
+    });
+
+    if (grid) {
+      grid.classList.remove("is-filtering");
+      void grid.offsetWidth;
+      grid.classList.add("is-filtering");
+    }
+    if (lightbox && !lightbox.hidden) closeLightbox();
+  }
+
+  filterButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (btn.getAttribute("data-filter") !== activeFilter) {
+        applyFilter(btn.getAttribute("data-filter"));
+      }
+    });
+  });
+
+  /* ---------- Enlace activo según sección ---------- */
+  var sections = ["obra", "sobre", "contacto"]
+    .map(function (id) { return document.getElementById(id); })
+    .filter(Boolean);
+
+  if ("IntersectionObserver" in window && sections.length) {
+    var visibleSections = [];
+    var navObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var at = visibleSections.indexOf(entry.target.id);
+        if (entry.isIntersecting && at === -1) {
+          visibleSections.push(entry.target.id);
+        } else if (!entry.isIntersecting && at !== -1) {
+          visibleSections.splice(at, 1);
+        }
+      });
+
+      var currentId = sections
+        .map(function (section) { return section.id; })
+        .filter(function (id) { return visibleSections.indexOf(id) !== -1; })[0];
+
+      $$(".site-nav a").forEach(function (link) {
+        link.classList.toggle("is-current", Boolean(currentId) && link.getAttribute("href") === "#" + currentId);
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+
+    sections.forEach(function (section) { navObserver.observe(section); });
+  }
+
+  /* ---------- Lightbox ---------- */
+  var lightbox = $("#lightbox");
+  var lbImg = $("#lbImg");
+  var lbHeading = $("#lbHeading");
+  var lbMeta = $("#lbMeta");
+  var lbNo = $("#lbNo");
+  var lbTotal = $("#lbTotal");
+  var lbDots = $("#lbDots");
+  var lbPrev = $("#lbPrev");
+  var lbNext = $("#lbNext");
+  var lbClose = $("#lbClose");
+
+  var list = [];
+  var index = 0;
+  var imgIndex = 0;
+  var lastFocus = null;
+
+  function totalCatalogue() {
+    return works.length;
+  }
+
+  function visibleWorks() {
+    return works.filter(function (work) { return !work.hidden; });
+  }
+
+  function imagesOf(work) {
+    return (work.getAttribute("data-images") || "").split("|").filter(Boolean);
+  }
+
+  function setImage() {
+    var work = list[index];
+    if (!work) return;
+    var images = imagesOf(work);
+    if (!images.length) return;
+    if (imgIndex >= images.length) imgIndex = 0;
+
+    lbImg.src = images[imgIndex];
+    lbImg.alt = (work.getAttribute("data-title") || "") + ". " + (work.getAttribute("data-meta") || "");
+
+    var title = work.getAttribute("data-title") || "";
+    lbHeading.textContent = title;
+    lbMeta.textContent = work.getAttribute("data-meta") || "";
+    lbNo.textContent = work.getAttribute("data-no") || "";
+    lbTotal.textContent = totalCatalogue();
+
+    // indicadores (dípticos)
+    lbDots.innerHTML = "";
+    if (images.length > 1) {
+      lbDots.hidden = false;
+      images.forEach(function (_, i) {
+        var dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "lb-dot" + (i === imgIndex ? " is-active" : "");
+        dot.setAttribute("aria-label", "Ver imagen " + (i + 1) + " de " + images.length);
+        dot.setAttribute("aria-pressed", i === imgIndex ? "true" : "false");
+        dot.addEventListener("click", function () {
+          imgIndex = i;
+          setImage();
+        });
+        lbDots.appendChild(dot);
+      });
+    } else {
+      lbDots.hidden = true;
+    }
+  }
+
+  function openLightbox(work) {
+    if (!lightbox) return;
+    list = visibleWorks();
+    index = list.indexOf(work);
+    if (index < 0) index = 0;
+    imgIndex = 0;
+    lastFocus = document.activeElement;
+    setImage();
+    lightbox.hidden = false;
+    document.body.classList.add("lb-open");
+    lbClose.focus({ preventScroll: true });
+    preloadNeighbours();
+  }
+
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    document.body.classList.remove("lb-open");
+    if (lastFocus && typeof lastFocus.focus === "function") {
+      lastFocus.focus({ preventScroll: true });
+    }
+  }
+
+  function navigate(direction) {
+    if (!list.length) return;
+    index = (index + direction + list.length) % list.length;
+    imgIndex = 0;
+    setImage();
+    preloadNeighbours();
+  }
+
+  function preloadNeighbours() {
+    [list[index - 1], list[index + 1]].forEach(function (work) {
+      if (!work) return;
+      var images = imagesOf(work);
+      if (images[0]) {
+        var pre = new Image();
+        pre.src = images[0];
+      }
+    });
+  }
+
+  $$(".work-open").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var work = btn.closest(".work");
+      if (work) openLightbox(work);
+    });
+  });
+
+  if (lightbox) {
+    if (lbPrev) lbPrev.addEventListener("click", function () { navigate(-1); });
+    if (lbNext) lbNext.addEventListener("click", function () { navigate(1); });
+    if (lbClose) lbClose.addEventListener("click", closeLightbox);
+
+    lightbox.addEventListener("click", function (event) {
+      if (event.target === lightbox || event.target.classList.contains("lb-stage")) {
+        closeLightbox();
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (lightbox.hidden) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeLightbox();
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        navigate(-1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        navigate(1);
+      } else if (event.key === "Tab") {
+        var focusables = $$("button", lightbox).filter(function (el) { return !el.disabled; });
+        if (!focusables.length) return;
+        var firstEl = focusables[0];
+        var lastEl = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === firstEl) {
+          event.preventDefault();
+          lastEl.focus();
+        } else if (!event.shiftKey && document.activeElement === lastEl) {
+          event.preventDefault();
+          firstEl.focus();
+        }
+      }
+    });
+
+    // gestos táctiles
+    var touchX = null;
+    var stage = $(".lb-stage", lightbox);
+    if (stage) {
+      stage.addEventListener("touchstart", function (event) {
+        if (event.touches.length !== 1) return;
+        touchX = event.touches[0].clientX;
+      }, { passive: true });
+
+      stage.addEventListener("touchend", function (event) {
+        if (touchX === null) return;
+        var endX = event.changedTouches[0].clientX;
+        var delta = endX - touchX;
+        touchX = null;
+        if (Math.abs(delta) > 50) navigate(delta > 0 ? -1 : 1);
+      }, { passive: true });
+    }
+  }
+
+  /* ---------- Carrusel de escultura ---------- */
+  $$(".carousel-toggle").forEach(function (btn) {
+    btn.addEventListener("click", function (event) {
+      event.stopPropagation();
+      var carousel = btn.closest(".work-img");
+      if (!carousel) return;
+      var paused = carousel.classList.toggle("is-paused");
+      btn.textContent = paused ? "Reanudar" : "Pausar";
+      btn.setAttribute("aria-pressed", paused ? "true" : "false");
+      btn.setAttribute("aria-label", paused ? "Reanudar carrusel" : "Pausar carrusel");
+    });
+  });
+
+  /* ---------- Año del pie ---------- */
+  var year = $("#year");
+  if (year) year.textContent = String(new Date().getFullYear());
+})();
