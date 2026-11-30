@@ -10,6 +10,10 @@
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  function track(name, params) {
+    if (typeof window.ntTrack === "function") window.ntTrack(name, params || {});
+  }
+
   /* ---------- Header al hacer scroll ---------- */
   var header = $(".site-header");
   var ticking = false;
@@ -146,6 +150,8 @@
       head.hidden = id !== "todo";
     });
 
+    track("filtrar_obra", { filtro: id });
+
     if (grid) {
       grid.classList.remove("is-filtering");
       void grid.offsetWidth;
@@ -267,6 +273,10 @@
     setImage();
     lightbox.hidden = false;
     document.body.classList.add("lb-open");
+    track("ver_obra", {
+      obra: work.getAttribute("data-title") || "",
+      grupo: work.getAttribute("data-group") || ""
+    });
     lbClose.focus({ preventScroll: true });
     preloadNeighbours();
   }
@@ -374,6 +384,14 @@
       btn.setAttribute("aria-label", paused ? "Reanudar carrusel" : "Pausar carrusel");
     });
   });
+
+  /* ---------- Contacto ---------- */
+  var contactEmail = $(".contacto-mail");
+  if (contactEmail) {
+    contactEmail.addEventListener("click", function () {
+      track("contacto", { metodo: "email" });
+    });
+  }
 
   /* ---------- Año del pie ---------- */
   var year = $("#year");

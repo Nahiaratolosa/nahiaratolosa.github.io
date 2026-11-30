@@ -1334,6 +1334,90 @@ html.js .work.in {
   color: var(--ink);
 }
 
+.cookie-settings {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+  cursor: pointer;
+  transition: color 0.3s var(--ease);
+}
+
+.cookie-settings:hover {
+  color: var(--ink);
+}
+
+.cookie-settings[hidden] {
+  display: none;
+}
+
+/* Aviso de consentimiento (solo se inyecta si GA está configurado) */
+.cookie-banner {
+  position: fixed;
+  left: var(--pad);
+  bottom: 1.2rem;
+  z-index: 9000;
+  width: min(23rem, calc(100vw - 2 * var(--pad)));
+  padding: 1rem 1.05rem;
+  background: rgba(16, 16, 18, 0.97);
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.95);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.cookie-banner p {
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.cookie-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.cookie-actions button {
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--line);
+  background: transparent;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+
+.cookie-accept {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #0a0a0b;
+}
+
+.cookie-accept:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.cookie-reject:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .cookie-banner {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    width: auto;
+  }
+}
+
 /* ---------- Lightbox ---------- */
 body.lb-open {
   overflow: hidden;
