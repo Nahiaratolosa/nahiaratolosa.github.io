@@ -7,7 +7,7 @@
   "use strict";
 
   // Administrar > Flujos de datos > tu flujo web > ID de medición
-  var GA_MEASUREMENT_ID = "G-XXXXXXXXXX";
+  var GA_MEASUREMENT_ID = "G-NK6YJT5G90";
 
   var CONSENT_KEY = "nt-ga-consent";
   var REQUIRE_CONSENT = true;
