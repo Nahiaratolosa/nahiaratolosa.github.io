@@ -34,6 +34,45 @@
     }, { passive: true });
   }
 
+  /* ---------- Ojo que sigue al mouse ---------- */
+  var eyeIris = $(".header-eye .eye-iris");
+  var eyeSvg = eyeIris ? eyeIris.ownerSVGElement : null;
+
+  if (eyeIris && eyeSvg && !reduceMotion && window.matchMedia("(pointer: fine)").matches) {
+    var eyeFrame = null;
+    var eyePointer = { x: 0, y: 0 };
+
+    function moveEye() {
+      eyeFrame = null;
+      var rect = eyeSvg.getBoundingClientRect();
+      if (!rect.width) return;
+
+      var dx = eyePointer.x - (rect.left + rect.width / 2);
+      var dy = eyePointer.y - (rect.top + rect.height / 2);
+      var distance = Math.min(1, Math.sqrt(dx * dx + dy * dy) / 180);
+      var angle = Math.atan2(dy, dx);
+      var radius = 3.2 * distance;
+
+      eyeIris.setAttribute(
+        "transform",
+        "translate(" + (Math.cos(angle) * radius).toFixed(2) + " " + (Math.sin(angle) * radius).toFixed(2) + ")"
+      );
+    }
+
+    function resetEye() {
+      eyeIris.removeAttribute("transform");
+    }
+
+    document.addEventListener("mousemove", function (event) {
+      eyePointer.x = event.clientX;
+      eyePointer.y = event.clientY;
+      if (!eyeFrame) eyeFrame = window.requestAnimationFrame(moveEye);
+    }, { passive: true });
+
+    document.addEventListener("mouseleave", resetEye);
+    window.addEventListener("blur", resetEye);
+  }
+
   /* ---------- Menú móvil ---------- */
   var menu = $("#mobile-menu");
   var menuBtn = $(".menu-toggle");
